@@ -58,7 +58,7 @@ const StudentView = {
       const publishedExams = window.AppState.exams.filter(e => e.gradeId === grade.id && e.status !== 'draft');
       const finalCount = publishedExams.filter(e => e.category === 'final_exam').length;
       const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length
-      + (STATIC_QUESTION_BANKS[gradeId] || []).length;
+      + (STATIC_QUESTION_BANKS[grade.id] || []).length;
       const unitsCount = window.AppState.units.filter(u => u.gradeId === grade.id).length;
 
       let coverHtml = `<span class="edu-card-icon-fallback">${escapeHTML(grade.icon || '🧪')}</span>`;
@@ -144,7 +144,7 @@ const StudentView = {
 
     const publishedExams = window.AppState.exams.filter(e => e.gradeId === gradeId && e.status !== 'draft');
     const finalExamsCount = publishedExams.filter(e => e.category === 'final_exam').length;
-    const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length;
+    const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length + (STATIC_QUESTION_BANKS[gradeId] || []).length;
     const units = window.AppState.units
       .filter(u => u.gradeId === gradeId)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
