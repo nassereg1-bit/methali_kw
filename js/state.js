@@ -211,6 +211,9 @@ async function loadAppState() {
       saved.settings.permissions || {}
     );
     saved.grades = saved.grades || [];
+    for (const grade of DEFAULT_EXAM_PLATFORM_STATE.grades) {
+      if (!saved.grades.some(g => g.id === grade.id)) saved.grades.push(JSON.parse(JSON.stringify(grade)));
+    }
     saved.units = saved.units || [];
     saved.chapters = saved.chapters || [];
     saved.lessons = saved.lessons || [];

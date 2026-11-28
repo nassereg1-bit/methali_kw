@@ -19,6 +19,136 @@ const STATIC_QUESTION_BANKS = {
   ]
 };
 
+// ملفات الاختبارات المنشورة فعلياً في GitHub (لا تعتمد على تخزين المتصفح).
+const STATIC_EXAMS = [
+  {
+    "title": "exam 2019 2020",
+    "file": "exam_2019_2020_student (1).html",
+    "gradeId": "grade_12",
+    "category": "final_exam"
+  },
+  {
+    "title": "exam 2022 2023",
+    "file": "exam_2022_2023_student (1).html",
+    "gradeId": "grade_12",
+    "category": "final_exam"
+  },
+  {
+    "title": "exam 2023 2024",
+    "file": "exam_2023_2024_student (1).html",
+    "gradeId": "grade_12",
+    "category": "final_exam"
+  },
+  {
+    "title": "exam 2024 2025",
+    "file": "exam_2024_2025_student (1).html",
+    "gradeId": "grade_12",
+    "category": "final_exam"
+  },
+  {
+    "title": "exam 2025 2026",
+    "file": "exam_2025_2026_student (1).html",
+    "gradeId": "grade_12",
+    "category": "final_exam"
+  },
+  {
+    "title": "g10 exam 10",
+    "file": "g10_exam_10_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 1",
+    "file": "g10_exam_1_student (2).html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 2",
+    "file": "g10_exam_2_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 3",
+    "file": "g10_exam_3_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 4",
+    "file": "g10_exam_4_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 5",
+    "file": "g10_exam_5_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 6",
+    "file": "g10_exam_6_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 7",
+    "file": "g10_exam_7_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 8",
+    "file": "g10_exam_8_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g10 exam 9",
+    "file": "g10_exam_9_student.html",
+    "gradeId": "grade_10",
+    "category": "lesson_quiz"
+  },
+  {
+    "title": "g11 exam 2021 2022",
+    "file": "g11_exam_2021_2022_student.html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2022 2023",
+    "file": "g11_exam_2022_2023_student.html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2023 2024",
+    "file": "g11_exam_2023_2024_student (1).html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2023 2024",
+    "file": "g11_exam_2023_2024_student.html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2024 2025",
+    "file": "g11_exam_2024_2025_student.html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2025 2026",
+    "file": "g11_exam_2025_2026_student.html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  }
+];
+
 const StudentView = {
   searchQuery: '',
 
@@ -69,7 +199,7 @@ const StudentView = {
 
     for (const grade of grades) {
       const publishedExams = window.AppState.exams.filter(e => e.gradeId === grade.id && e.status !== 'draft');
-      const finalCount = publishedExams.filter(e => e.category === 'final_exam').length;
+      const finalCount = publishedExams.filter(e => e.category === 'final_exam').length + STATIC_EXAMS.filter(e => e.gradeId === grade.id && e.category === 'final_exam').length;
       const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length
       + (STATIC_QUESTION_BANKS[grade.id] || []).length;
       const unitsCount = window.AppState.units.filter(u => u.gradeId === grade.id).length;
@@ -156,7 +286,7 @@ const StudentView = {
     if (!grade) return Router.navigate('student-home');
 
     const publishedExams = window.AppState.exams.filter(e => e.gradeId === gradeId && e.status !== 'draft');
-    const finalExamsCount = publishedExams.filter(e => e.category === 'final_exam').length;
+    const finalExamsCount = publishedExams.filter(e => e.category === 'final_exam').length + STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === 'final_exam').length;
     const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length + (STATIC_QUESTION_BANKS[gradeId] || []).length;
     const units = window.AppState.units
       .filter(u => u.gradeId === gradeId)
@@ -207,6 +337,13 @@ const StudentView = {
               <span>💡 ${qbankCountText(qbankCount)}</span>
               <span>فتح بنك الأسئلة ←</span>
             </div>
+          </div>
+        </div>
+        <div class="edu-card" onclick="Router.navigate('student-grade-category', { gradeId: '${grade.id}', category: 'lesson_quiz' })">
+          <div class="edu-card-cover final-exam-cover"><span class="edu-card-icon-fallback">📝</span></div>
+          <div class="edu-card-body"><h3 class="edu-card-title">الاختبارات القصيرة</h3>
+            <p class="edu-card-desc">اختبارات HTML التفاعلية المنشورة على الموقع.</p>
+            <div class="edu-card-footer"><span>${STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === 'lesson_quiz').length + publishedExams.filter(e => e.category === 'lesson_quiz').length} اختبار</span><span>فتح الاختبارات ←</span></div>
           </div>
         </div>
       </div>
@@ -265,7 +402,8 @@ const StudentView = {
     if (!grade) return Router.navigate('student-home');
 
     const isFinal = category === 'final_exam';
-    const title = isFinal ? '🏆 الاختبارات النهائية' : '🧠 بنك الأسئلة التفاعلي';
+    const isQuiz = category === 'lesson_quiz';
+    const title = isFinal ? '🏆 الاختبارات النهائية' : isQuiz ? '📝 الاختبارات القصيرة' : '🧠 بنك الأسئلة التفاعلي';
     const subtitle = isFinal
       ? 'اختر نموذج الاختبار النهائي لبدء الحل والتصحيح الفوري'
       : 'اختر بنك الأسئلة التفاعلي للتدرب على أسئلة المنهج';
@@ -274,7 +412,13 @@ const StudentView = {
       .filter(e => e.gradeId === gradeId && e.category === category && e.status !== 'draft')
       .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-    const staticBanks = (!isFinal ? (STATIC_QUESTION_BANKS[gradeId] || []) : []);
+    const staticBanks = (category === 'question_bank' ? (STATIC_QUESTION_BANKS[gradeId] || []) : []);
+    const staticExams = STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === category);
+    const staticExamsHtml = staticExams.map(ex => `
+      <div class="resource-item">
+        <div class="resource-info"><h4>📝 ${escapeHTML(ex.title)}</h4><p>اختبار تفاعلي منشور ضمن ملفات الموقع.</p></div>
+        <div class="resource-actions"><button class="btn btn-gold" onclick="StudentView.openStaticQuestionBank('${ex.file}')">🚀 افتح الاختبار</button></div>
+      </div>`).join('');
     const staticBanksHtml = staticBanks.map(bank => `
       <div class="resource-item" style="border-color:rgba(16,185,129,0.38);">
         <div class="resource-info">
@@ -302,7 +446,7 @@ const StudentView = {
           `;
         }).join('');
 
-    const listHtml = (examsHtml + staticBanksHtml) || `<div class="empty-state"><span class="empty-icon">${isFinal ? '🏆' : '🧠'}</span><h3>لا توجد عناصر مضافة في هذا القسم حالياً</h3><p>سيتم نشر الاختبارات قريباً من قِبل المعلم.</p></div>`;
+    const listHtml = (examsHtml + staticBanksHtml + staticExamsHtml) || `<div class="empty-state"><span class="empty-icon">${isFinal ? '🏆' : '🧠'}</span><h3>لا توجد عناصر مضافة في هذا القسم حالياً</h3><p>سيتم نشر الاختبارات قريباً من قِبل المعلم.</p></div>`;
 
     container.innerHTML = `
       <div class="breadcrumbs">
