@@ -6,8 +6,34 @@
  *   3) اختبارات الوحدات والفصول والدروس (الوحدة -> الفصل -> الدرس -> الاختبار)
  */
 
+// بنوك الأسئلة المضمنة داخل ملفات الموقع؛ تظهر لجميع الزوار على GitHub Pages.
+const STATIC_QUESTION_BANKS = {
+  grade_10: [
+    { title: 'بنك أسئلة الكيمياء التفاعلي - الصف العاشر', file: 'بنك عاشر كيمياء تفاعلي - نسخة الطالب (5).html' }
+  ],
+  grade_11: [
+    { title: 'بنك أسئلة الكيمياء التفاعلي - الصف الحادي عشر العلمي', file: 'بنك_تفاعلي_كيمياء_حادي_عشر_علمي_فترة_أولى_نسخة_الطالب (4).html' }
+  ],
+  grade_12: [
+    { title: 'بنك أسئلة الكيمياء التفاعلي - الصف الثاني عشر العلمي', file: 'بنك_كيمياء_12ع_نسخة_الطالب_المحمية (1).html' }
+  ]
+};
+
 const StudentView = {
   searchQuery: '',
+
+  // فتح بنك الأسئلة برابط نسبي آمن يعمل على GitHub Pages
+  // سواء كان الموقع على النطاق الرئيسي أو داخل مسار مستودع مثل /methali_kw/.
+  openStaticQuestionBank(file) {
+    try {
+      const encodedPath = String(file).split('/').map(part => encodeURIComponent(part)).join('/');
+      const targetUrl = new URL(encodedPath, document.baseURI);
+      window.open(targetUrl.href, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      console.error('تعذر فتح بنك الأسئلة:', error);
+      showToast('تعذر فتح بنك الأسئلة. تأكد من رفع ملف البنك إلى GitHub.', 'error');
+    }
+  },
 
   async renderHome(container) {
     cleanupObjectURLs();
@@ -44,7 +70,8 @@ const StudentView = {
     for (const grade of grades) {
       const publishedExams = window.AppState.exams.filter(e => e.gradeId === grade.id && e.status !== 'draft');
       const finalCount = publishedExams.filter(e => e.category === 'final_exam').length;
-      const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length;
+      const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length
+      + (STATIC_QUESTION_BANKS[grade.id] || []).length;
       const unitsCount = window.AppState.units.filter(u => u.gradeId === grade.id).length;
 
       let coverHtml = `<span class="edu-card-icon-fallback">${escapeHTML(grade.icon || '🧪')}</span>`;
@@ -130,7 +157,7 @@ const StudentView = {
 
     const publishedExams = window.AppState.exams.filter(e => e.gradeId === gradeId && e.status !== 'draft');
     const finalExamsCount = publishedExams.filter(e => e.category === 'final_exam').length;
-    const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length;
+    const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length + (STATIC_QUESTION_BANKS[gradeId] || []).length;
     const units = window.AppState.units
       .filter(u => u.gradeId === gradeId)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -247,9 +274,20 @@ const StudentView = {
       .filter(e => e.gradeId === gradeId && e.category === category && e.status !== 'draft')
       .sort((a, b) => (a.order || 0) - (b.order || 0));
 
-    const listHtml = exams.length === 0
-      ? `<div class="empty-state"><span class="empty-icon">${isFinal ? '🏆' : '🧠'}</span><h3>لا توجد عناصر مضافة في هذا القسم حالياً</h3><p>سيتم نشر الاختبارات قريباً من قِبل المعلم.</p></div>`
-      : exams.map((ex, idx) => {
+    const staticBanks = (!isFinal ? (STATIC_QUESTION_BANKS[gradeId] || []) : []);
+    const staticBanksHtml = staticBanks.map(bank => `
+      <div class="resource-item" style="border-color:rgba(16,185,129,0.38);">
+        <div class="resource-info">
+          <h4>🧠 ${escapeHTML(bank.title)}</h4>
+          <p>بنك أسئلة تفاعلي مرفق مع ملفات المنصة ويعمل مباشرة من الموقع.</p>
+        </div>
+        <div class="resource-actions">
+          <button class="btn btn-primary" onclick="StudentView.openStaticQuestionBank('${bank.file}')">🚀 افتح بنك الأسئلة</button>
+        </div>
+      </div>
+    `).join('');
+
+    const examsHtml = exams.map((ex, idx) => {
           const dateStr = ex.updatedAt ? new Date(ex.updatedAt).toLocaleDateString('ar-KW') : '';
           return `
             <div class="resource-item" style="border-color: ${isFinal ? 'rgba(245,158,11,0.38)' : 'rgba(16,185,129,0.38)'};">
@@ -263,6 +301,8 @@ const StudentView = {
             </div>
           `;
         }).join('');
+
+    const listHtml = (examsHtml + staticBanksHtml) || `<div class="empty-state"><span class="empty-icon">${isFinal ? '🏆' : '🧠'}</span><h3>لا توجد عناصر مضافة في هذا القسم حالياً</h3><p>سيتم نشر الاختبارات قريباً من قِبل المعلم.</p></div>`;
 
     container.innerHTML = `
       <div class="breadcrumbs">

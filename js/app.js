@@ -81,7 +81,6 @@ window.Router = Router;
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     await loadAppState();
-    if (window.importBundledExams) await window.importBundledExams();
     if (AdminAuth.isAuthenticated()) AdminAuth.startActivityMonitor();
     await Router.navigate('student-home');
   } catch (err) {
