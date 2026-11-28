@@ -125,6 +125,12 @@ const STATIC_EXAMS = [
   },
   {
     "title": "g11 exam 2023 2024",
+    "file": "g11_exam_2023_2024_student (1).html",
+    "gradeId": "grade_11",
+    "category": "final_exam"
+  },
+  {
+    "title": "g11 exam 2023 2024",
     "file": "g11_exam_2023_2024_student.html",
     "gradeId": "grade_11",
     "category": "final_exam"
@@ -192,7 +198,7 @@ const StudentView = {
     }
 
     for (const grade of grades) {
-      const publishedExams = [];
+      const publishedExams = window.AppState.exams.filter(e => e.gradeId === grade.id && e.status !== 'draft');
       const finalCount = publishedExams.filter(e => e.category === 'final_exam').length + STATIC_EXAMS.filter(e => e.gradeId === grade.id && e.category === 'final_exam').length;
       const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length
       + (STATIC_QUESTION_BANKS[grade.id] || []).length;
@@ -233,7 +239,7 @@ const StudentView = {
       return;
     }
     const q = this.searchQuery.toLowerCase();
-    const matched = [...STATIC_EXAMS, ...Object.entries(STATIC_QUESTION_BANKS).flatMap(([gradeId, banks]) => banks.map(bank => ({...bank, gradeId, category: 'question_bank'})))].filter(ex =>
+    const matched = window.AppState.exams.filter(ex =>
       ex.status !== 'draft' &&
       ((ex.title && ex.title.toLowerCase().includes(q)) ||
        (ex.description && ex.description.toLowerCase().includes(q)))
@@ -254,7 +260,7 @@ const StudentView = {
             <p>${escapeHTML(grade?.name || '')} ${ex.description ? `• ${formatScientificText(ex.description)}` : ''}</p>
           </div>
           <div class="resource-actions">
-            <button class="btn btn-gold btn-sm" onclick="StudentView.openStaticQuestionBank('${ex.file}')">🚀 ابدأ الاختبار</button>
+            <button class="btn btn-gold btn-sm" onclick="StudentView.launchSandboxedExam('${ex.id}')">🚀 ابدأ الاختبار</button>
           </div>
         </div>
       `;
@@ -279,7 +285,7 @@ const StudentView = {
     const grade = window.AppState.grades.find(g => g.id === gradeId);
     if (!grade) return Router.navigate('student-home');
 
-    const publishedExams = [];
+    const publishedExams = window.AppState.exams.filter(e => e.gradeId === gradeId && e.status !== 'draft');
     const finalExamsCount = publishedExams.filter(e => e.category === 'final_exam').length + STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === 'final_exam').length;
     const qbankCount = publishedExams.filter(e => e.category === 'question_bank').length + (STATIC_QUESTION_BANKS[gradeId] || []).length;
     const units = window.AppState.units
@@ -333,13 +339,15 @@ const StudentView = {
             </div>
           </div>
         </div>
-                <div class="edu-card" onclick="Router.navigate('student-grade-category', { gradeId: '${grade.id}', category: 'lesson_quiz' })">
+        ${gradeId !== 'grade_10' ? `
+        <div class="edu-card" onclick="Router.navigate('student-grade-category', { gradeId: '${grade.id}', category: 'lesson_quiz' })">
           <div class="edu-card-cover final-exam-cover"><span class="edu-card-icon-fallback">📝</span></div>
           <div class="edu-card-body"><h3 class="edu-card-title">الاختبارات القصيرة</h3>
             <p class="edu-card-desc">اختبارات HTML التفاعلية المنشورة على الموقع.</p>
             <div class="edu-card-footer"><span>${STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === 'lesson_quiz').length + publishedExams.filter(e => e.category === 'lesson_quiz').length} اختبار</span><span>فتح الاختبارات ←</span></div>
           </div>
         </div>
+        ` : ''}
       </div>
 
       <!-- قسم اختبارات الوحدات والفصول والدروس -->
@@ -402,7 +410,9 @@ const StudentView = {
       ? 'اختر نموذج الاختبار النهائي لبدء الحل والتصحيح الفوري'
       : 'اختر بنك الأسئلة التفاعلي للتدرب على أسئلة المنهج';
 
-    const exams = [];
+    const exams = window.AppState.exams
+      .filter(e => e.gradeId === gradeId && e.category === category && e.status !== 'draft')
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
 
     const staticBanks = (category === 'question_bank' ? (STATIC_QUESTION_BANKS[gradeId] || []) : []);
     const staticExams = STATIC_EXAMS.filter(e => e.gradeId === gradeId && e.category === category);
