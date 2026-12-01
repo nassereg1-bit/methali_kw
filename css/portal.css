@@ -23,3 +23,7 @@ html{scroll-behavior:smooth}body:before{content:"";position:fixed;inset:0;pointe
 .subject-admin-item img,.subject-fallback{width:92px;height:72px;border-radius:12px;object-fit:cover;border:1px solid #ffffff35}
 .subject-fallback{display:grid;place-items:center;background:#ffffff0c;font-size:32px;flex:none}
 .subject-form{padding:18px;margin:10px 0 18px;border:1px solid #ffffff20;border-radius:16px;background:#091a2d}
+.subject-save-status{min-height:1.5em;font-weight:800;padding:8px 0}
+.subject-save-status.pending{color:#ffe0a2}
+.subject-save-status.success{color:#9df2c0}
+.subject-save-status.error{color:#ffb7b7;background:#592b3666;padding:10px;border-radius:10px}
