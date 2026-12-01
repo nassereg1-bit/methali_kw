@@ -14,3 +14,12 @@ html{scroll-behavior:smooth}body:before{content:"";position:fixed;inset:0;pointe
 
 .connection-note{margin:16px auto;padding:12px 16px;max-width:760px;border:1px solid #ffd27b66;border-radius:12px;background:#513b1b66;color:#ffe4ae;font-weight:700}
 .field small{color:var(--muted);font-weight:500;line-height:1.7}
+
+/* Subject management and student subject cards */
+.subject-card{min-height:220px;text-align:center}
+.subject-card[style*="--subject-photo"]{background-image:linear-gradient(0deg,rgba(4,14,28,.94),rgba(4,14,28,.28)),var(--subject-photo);background-position:center;background-size:cover}
+.subject-card h3{color:#fff}
+.subject-admin-list{display:grid;gap:10px;margin-top:16px}
+.subject-admin-item img,.subject-fallback{width:92px;height:72px;border-radius:12px;object-fit:cover;border:1px solid #ffffff35}
+.subject-fallback{display:grid;place-items:center;background:#ffffff0c;font-size:32px;flex:none}
+.subject-form{padding:18px;margin:10px 0 18px;border:1px solid #ffffff20;border-radius:16px;background:#091a2d}
